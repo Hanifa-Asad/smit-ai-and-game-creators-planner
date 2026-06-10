@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI & Game Creators – Roblox Class Planner | SMIT Bahria College</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+  :root {
+    --red: #EF4444;
+    --orange: #F97316;
+    --yellow: #FBBF24;
+    --green: #10B981;
+    --blue: #3B82F6;
+    --purple: #8B5CF6;
+    --pink: #EC4899;
+    --dark: #0F172A;
+    --card: #FFFFFF;
+    --bg: #0F172A;
+    --bg2: #1E293B;
+    --border: #334155;
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 40%, #2D1B69 100%);
+    padding: 44px 24px 64px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid #334155;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(139,92,246,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(239,68,68,0.1) 0%, transparent 60%);
+  }
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(139,92,246,0.2);
+    color: #A78BFA;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 99px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(139,92,246,0.3);
+    position: relative;
+  }
+  header h1 {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(30px, 5vw, 52px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  header h1 span { color: #A78BFA; }
+  header p {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 500px;
+    margin: 0 auto 28px;
+    position: relative;
+  }
+  .header-stats {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.06);
+    color: #CBD5E1;
+    padding: 8px 18px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .stat-pill span { color: #A78BFA; margin-right: 4px; }
+
+  /* ── TABS ── */
+  .tabs-wrapper {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .tabs-wrapper::-webkit-scrollbar { display: none; }
+  .tabs { display: inline-flex; padding: 0 16px; }
+  .tab-btn {
+    padding: 14px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: #A78BFA; }
+  .tab-btn.active { color: #A78BFA; border-bottom-color: #A78BFA; }
+
+  /* ── MAIN ── */
+  main { max-width: 920px; margin: 0 auto; padding: 32px 16px 80px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .page-title {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 24px;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .page-sub { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+
+  /* ── OVERVIEW CARDS ── */
+  .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .module-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .module-card:hover { transform: translateY(-3px); border-color: #8B5CF6; box-shadow: 0 8px 30px rgba(139,92,246,0.2); }
+  .module-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .module-icon { font-size: 36px; margin-bottom: 12px; display: block; }
+  .module-num { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .module-title { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; color: #fff; margin-bottom: 6px; }
+  .module-meta { font-size: 12px; color: var(--muted); }
+  .module-meta strong { color: #A78BFA; }
+
+  .info-box {
+    background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(59,130,246,0.1));
+    border: 1px solid rgba(139,92,246,0.3);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 28px;
+  }
+  .info-box h3 { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; color: #A78BFA; margin-bottom: 6px; }
+  .info-box p { font-size: 13px; color: #CBD5E1; line-height: 1.65; }
+
+  /* ── MODULE DETAIL ── */
+  .module-detail {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .module-header { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .module-header-icon { font-size: 52px; line-height: 1; }
+  .module-header-text h2 { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px; color: #fff; }
+  .module-header-text p { font-size: 13px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+
+  /* ── CLASS CARDS ── */
+  .class-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .class-card:hover { border-color: #8B5CF6; }
+  .class-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.02);
+    transition: background 0.2s;
+  }
+  .class-card.open .class-header { background: rgba(139,92,246,0.08); }
+  .class-num-badge {
+    background: linear-gradient(135deg, #7C3AED, #4F46E5);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .class-title-text { flex: 1; }
+  .class-title-text h4 { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px; color: #fff; }
+  .class-title-text span { font-size: 12px; color: var(--muted); }
+  .class-chevron { font-size: 14px; color: var(--muted); transition: transform 0.2s; }
+  .class-card.open .class-chevron { transform: rotate(180deg); color: #A78BFA; }
+
+  .class-body { padding: 22px 20px; display: none; border-top: 1px solid var(--border); }
+  .class-card.open .class-body { display: block; }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #A78BFA;
+    margin: 18px 0 8px;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  .content-block {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #CBD5E1;
+    line-height: 1.75;
+    margin-bottom: 4px;
+  }
+  .content-block strong { color: #fff; }
+
+  .item-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .item-list li {
+    font-size: 13px;
+    color: #CBD5E1;
+    line-height: 1.6;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    border-left: 3px solid transparent;
+  }
+  .item-list.objectives li { border-left-color: #10B981; }
+  .item-list.objectives li::before { content: '✅ '; }
+  .item-list.activities li { border-left-color: #F97316; }
+  .item-list.activities li::before { content: '🎮 '; }
+  .item-list.slides li { border-left-color: #3B82F6; }
+  .item-list.slides li::before { content: '🖥️ '; }
+  .item-list.code li { border-left-color: #A78BFA; font-family: 'Courier New', monospace; font-size: 12px; }
+  .item-list.code li::before { content: '💻 '; }
+
+  /* Code block */
+  .code-block {
+    background: #0D1117;
+    border: 1px solid #30363D;
+    border-radius: 10px;
+    padding: 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: #E6EDF3;
+    line-height: 1.8;
+    overflow-x: auto;
+    margin-top: 8px;
+  }
+  .code-block .kw { color: #FF7B72; }
+  .code-block .fn { color: #79C0FF; }
+  .code-block .str { color: #A5D6FF; }
+  .code-block .cm { color: #8B949E; }
+  .code-block .num { color: #79C0FF; }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 99px;
+  }
+  .tag.yellow { background: rgba(251,191,36,0.15); color: #FCD34D; }
+  .tag.green { background: rgba(16,185,129,0.15); color: #6EE7B7; }
+  .tag.blue { background: rgba(59,130,246,0.15); color: #93C5FD; }
+  .tag.purple { background: rgba(139,92,246,0.15); color: #C4B5FD; }
+  .tag.red { background: rgba(239,68,68,0.15); color: #FCA5A5; }
+  .tag.orange { background: rgba(249,115,22,0.15); color: #FDBA74; }
+
+  /* Schedule table */
+  .schedule-wrap { overflow-x: auto; border-radius: var(--radius); }
+  .schedule-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+  .schedule-table th { background: linear-gradient(135deg, #7C3AED, #4F46E5); color: #fff; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 13px; padding: 14px 16px; text-align: left; }
+  .schedule-table td { font-size: 13px; color: #CBD5E1; padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .schedule-table tr:last-child td { border-bottom: none; }
+  .schedule-table tr:nth-child(odd) td { background: rgba(255,255,255,0.02); }
+  .week-badge { display: inline-block; background: rgba(139,92,246,0.2); color: #A78BFA; font-weight: 700; font-size: 11px; padding: 3px 10px; border-radius: 6px; white-space: nowrap; }
+
+  /* Tips grid */
+  .tips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .tip-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+  .tip-icon { font-size: 32px; margin-bottom: 12px; }
+  .tip-card h3 { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; color: #fff; margin-bottom: 8px; }
+  .tip-card p, .tip-card li { font-size: 13px; color: #94A3B8; line-height: 1.7; }
+  .tip-card ul { padding-left: 16px; }
+  .tip-card li { margin-bottom: 4px; }
+
+  @media (max-width: 600px) {
+    .module-header { flex-direction: column; }
+    .module-detail { padding: 16px; }
+    .class-header { padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="grid-bg"></div>
+  <div class="header-badge">SMIT · Bahria College · Summer 2025</div>
+  <h1>🎮 AI & <span>Game Creators</span><br>Class Planner</h1>
+  <p>Complete Roblox Studio teaching guide — Build real games from scratch, no experience needed</p>
+  <div class="header-stats">
+    <div class="stat-pill"><span>📦</span> 8 Modules</div>
+    <div class="stat-pill"><span>📅</span> 2 Months</div>
+    <div class="stat-pill"><span>🎯</span> 16 Topics</div>
+    <div class="stat-pill"><span>🕹️</span> Roblox Studio</div>
+    <div class="stat-pill"><span>🧑‍💻</span> Lua Scripting</div>
+  </div>
+</header>
+
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('overview')">🗂️ Overview</button>
+    <button class="tab-btn" onclick="switchTab('mod1')">🏗️ Module 1</button>
+    <button class="tab-btn" onclick="switchTab('mod2')">📜 Module 2</button>
+    <button class="tab-btn" onclick="switchTab('mod3')">⚡ Module 3</button>
+    <button class="tab-btn" onclick="switchTab('mod4')">🏆 Module 4</button>
+    <button class="tab-btn" onclick="switchTab('mod5')">🧠 Module 5</button>
+    <button class="tab-btn" onclick="switchTab('mod6')">🖼️ Module 6</button>
+    <button class="tab-btn" onclick="switchTab('mod7')">🔨 Module 7</button>
+    <button class="tab-btn" onclick="switchTab('mod8')">🚀 Module 8</button>
+    <button class="tab-btn" onclick="switchTab('schedule')">📅 Schedule</button>
+    <button class="tab-btn" onclick="switchTab('tips')">✨ Tips</button>
+  </div>
+</div>
+
+<main>
+
+<!-- ══════════════════ OVERVIEW ══════════════════ -->
+<div id="overview" class="section active">
+  <p class="page-title">Course Overview</p>
+  <p class="page-sub">Tap any module to jump to its full class plan. Every module has detailed teaching notes, code examples, slide guides, and activities.</p>
+
+  <div class="info-box">
+    <h3>🎮 Why Roblox is the PERFECT teaching tool</h3>
+    <p>Every student at Bahria College already knows Roblox as a game. The moment you tell them "you will BUILD games that your friends can play online" — you have 100% attention. Roblox Studio uses <strong>Lua</strong>, a real scripting language used in game engines. Students leave this course as actual game developers with published titles on Roblox's platform — something real they can show off.</p>
+  </div>
+
+  <div class="overview-grid">
+    <div class="module-card" onclick="switchTab('mod1')">
+      <div class="module-accent" style="background:linear-gradient(90deg,#3B82F6,#8B5CF6)"></div>
+      <span class="module-icon">🏗️</span>
+      <div class="module-num">Module 1 · 2 Topics</div>
+      <div class="module-title">Introduction to Roblox Studio</div>
+      <div class="module-meta"><strong>2 classes</strong> · Interface + building tools</div>
+    </div>
+    <div class="module-card" onclick="switchTab('mod2')">
+      <div class="module-accent" style="background:linear-gradient(90deg,#8B5CF6,#EC4899)"></div>
+      <span class="module-icon">📜</span>
+      <div class="module-num">Module 2 · 3 Topics</div>
+      <div class="module-title">Lua Programming Basics</div>
+      <div class="module-meta"><strong>3 classes</strong> · Variables · Print · Data types</div>
+    </div>
+    <div class="module-card" onclick="switchTab('mod3')">
+      <div class="module-accent" style="background:linear-gradient(90deg,#EC4899,#F97316)"></div>
+      <span class="module-icon">⚡</span>
+      <div class="module-num">Module 3 · 2 Topics</div>
+      <div class="module-title">Interactivity & Events</div>
+      <div class="module-meta"><strong>2 classes</strong> · Events · Functions</div>
+    </div>
+    <div class="module-card" onclick="switchTab('mod4')">
+      <div class="module-accent" style="background:linear-gradient(90deg,#F97316,#FBBF24)"></div>
+      <span class="module-icon">🏆</span>
+      <div class="module-num">Module 4 · 2 Topics</div>
+      <div class="module-title">Game Mechanics</div>
+      <div class="module-meta"><strong>2 classes</strong> · Score · Leaderboards</div>
+    </div>
+    <div class="module-card" onclick="switchTab('mod5')">
+      <div class="module-accent" style="background:linear-gradient(90deg,#10B981,#3B82F6)"></div>
+      <span class="module-icon">🧠</span>
+      <div class="module-num">Module 5 · 2 Topics</div>
+      <div class="module-title">Logic & Gameplay Systems</div>
+      <div class="module-meta"><strong>2 classes</strong> · If/then · Game rules</div>
+    </div>
+    <div class="module-card" onclick="switchTab('mod6')">
+      <div class="module-accent" style="background:linear-gradient(90deg,#8B5CF6,#3B82F6)"></div>
+      <span class="module-icon">🖼️</span>
+      <div class="module-num">Module 6 · 1 Topic</div>
+      <div class="module-title">User Interface Design</div>
+      <div class="module-meta"><strong>1 class</strong> · GUI · Text labels · Buttons</div>
+    </div>
+    <div class="module-card" onclick="switchTab('mod7')">
+      <div class="module-accent" style="background:linear-gradient(90deg,#EF4444,#F97316)"></div>
+      <span class="module-icon">🔨</span>
+      <div class="module-num">Module 7 · 2 Topics</div>
+      <div class="module-title">Final Project Development</div>
+      <div class="module-meta"><strong>2 classes</strong> · Build + iterate full game</div>
+    </div>
+    <div class="module-card" onclick="switchTab('mod8')">
+      <div class="module-accent" style="background:linear-gradient(90deg,#FBBF24,#10B981)"></div>
+      <span class="module-icon">🚀</span>
+      <div class="module-num">Module 8 · 2 Topics</div>
+      <div class="module-title">Testing & Publishing</div>
+      <div class="module-meta"><strong>2 classes</strong> · Debug · Go live on Roblox!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MODULE 1 ══════════════════ -->
+<div id="mod1" class="section">
+  <div class="module-detail">
+    <div class="module-header">
+      <div class="module-header-icon">🏗️</div>
+      <div class="module-header-text">
+        <h2>Module 1: Introduction to Roblox Studio</h2>
+        <p>2 classes · Install Roblox Studio beforehand · No scripting yet — pure building fun · Students build their first 3D world</p>
+      </div>
+    </div>
+
+    <!-- Class 1 -->
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">1</div>
+        <div class="class-title-text">
+          <h4>Roblox Studio Interface</h4>
+          <span>Class 1 · 60 mins · First day — make it epic!</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">🎯 Learning Objectives</div>
+        <ul class="item-list objectives">
+          <li>Students can open Roblox Studio and navigate the main panels</li>
+          <li>Students understand what a game engine is</li>
+          <li>Students create and save their first Roblox place</li>
+        </ul>
+
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>Opening Hook (5 min):</strong> Ask: "Who plays Roblox?" (everyone raises hands). "Now who wants to BUILD a game on Roblox that your friends can actually play?" Pause for reactions. "That's exactly what we're doing in this course." Instant buy-in.<br><br>
+          <strong>What is a Game Engine?</strong> A game engine is software that gives you all the tools to build a game — physics, graphics, sound, multiplayer — without building everything from scratch. Roblox Studio is a game engine. Other examples: Unity, Unreal Engine (Fortnite uses it!). Roblox Studio is beginner-friendly AND professional.<br><br>
+          <strong>Interface Tour — The 5 Key Panels:</strong><br>
+          • <strong>Viewport</strong> — The 3D world you're building (the "canvas")<br>
+          • <strong>Explorer</strong> — Everything in your game listed like a file tree<br>
+          • <strong>Properties</strong> — Settings for whatever you select (colour, size, position)<br>
+          • <strong>Toolbox</strong> — Free assets: models, audio, images from the Roblox library<br>
+          • <strong>Output</strong> — Where error messages and print statements appear (critical for scripting later)<br><br>
+          <strong>Navigation:</strong> Hold right-click + WASD to fly around the 3D world. Scroll to zoom. F to focus on a selected object. These feel like a game — students love it immediately.
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Interface Scavenger Hunt</strong> — Give students a list: "Find the Properties panel. Find your character in Explorer. Change the sky colour. Insert a free model from Toolbox." First 3 to finish shout "DONE!"</li>
+          <li><strong>Fly Around Your World</strong> — 5 minutes of free exploration using WASD flight. Let them get comfortable in 3D space.</li>
+          <li><strong>Name Your Game</strong> — Students name and save their first place. File → Publish to Roblox. They now have a game on Roblox's servers!</li>
+        </ul>
+
+        <div class="section-label">🖥️ Presentation Slides to Prepare</div>
+        <ul class="item-list slides">
+          <li>Slide 1: "Welcome — you're about to become a GAME DEVELOPER" — Epic game screenshot background</li>
+          <li>Slide 2: Famous games built on Roblox (Adopt Me, Brookhaven, Tower of Hell) with player counts</li>
+          <li>Slide 3: Annotated Roblox Studio screenshot with all 5 panels labelled</li>
+          <li>Slide 4: "WASD + Right Click = You're flying" — navigation cheat sheet</li>
+          <li>Slide 5: Today's challenge card — Interface Scavenger Hunt list</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag purple">🎮 Epic First Day</span>
+          <span class="tag green">🗺️ Scavenger Hunt</span>
+          <span class="tag blue">💾 First Save</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Class 2 -->
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">2</div>
+        <div class="class-title-text">
+          <h4>Basic Building Tools: Move, Scale, Rotate</h4>
+          <span>Class 2 · 60 mins · Build a real obstacle course today!</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>Parts — the Building Block of Everything:</strong> In Roblox, everything is made of "Parts" — boxes, spheres, cylinders, wedges. Even complex models are just parts combined. Select a part from the Model tab → Insert Part.<br><br>
+          <strong>The 3 Transform Tools (keyboard shortcuts):</strong><br>
+          • <strong>Move (W key)</strong> — Drag arrows to move along X (red), Y (green), Z (blue) axes. Hold Ctrl for finer movement.<br>
+          • <strong>Scale (R key)</strong> — Resize by dragging coloured handles. Hold Shift to scale uniformly.<br>
+          • <strong>Rotate (E key)</strong> — Spin the part. Use degree snapping for precision.<br><br>
+          <strong>Part Properties:</strong> Colour (BrickColor or Material), Transparency (0 = solid, 1 = invisible), CanCollide (does it block players?), Anchored (does it fall due to gravity or stay fixed? — VERY important! Always anchor platforms!).<br><br>
+          <strong>Snap to Grid:</strong> Enable grid snapping for clean, aligned building. Students will build messy levels without it!<br><br>
+          <strong>Unions:</strong> Select 2 parts → Union to merge them into one custom shape. Great for making arches, bridges, complex platforms.
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Build a Mini Obstacle Course (Obby)</strong> — The classic Roblox game type! Students build 5 platforms to jump across, add a start pad and finish pad. Must use all 3 tools (Move, Scale, Rotate). Playtime at end: fly the character through their own obby!</li>
+          <li><strong>Colour Challenge</strong> — Make each platform a different colour. Find the "Neon" material — it glows!</li>
+          <li><strong>Trap Platform</strong> — Make one platform with CanCollide = false and Transparency = 0.5. It looks real but players fall through! Classic Roblox trick. Kids go crazy for this.</li>
+        </ul>
+
+        <div class="section-label">🖥️ Slides</div>
+        <ul class="item-list slides">
+          <li>Slide 1: "Move (W) · Scale (R) · Rotate (E)" — keyboard shortcut visual, big and clear</li>
+          <li>Slide 2: X/Y/Z axes explained with coloured arrows on a 3D box</li>
+          <li>Slide 3: Anchored vs Unanchored demo — GIF showing part falling vs staying fixed</li>
+          <li>Slide 4: "Today's Build: Your First Obby" — example screenshot of a simple obby</li>
+          <li>Slide 5: Challenge tiers — Basic (5 platforms), Advanced (add a kill brick), Expert (add a moving platform)</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag orange">🏗️ First Build</span>
+          <span class="tag green">🏃 Obby Creator</span>
+          <span class="tag purple">💡 Fake Platforms</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MODULE 2 ══════════════════ -->
+<div id="mod2" class="section">
+  <div class="module-detail">
+    <div class="module-header">
+      <div class="module-header-icon">📜</div>
+      <div class="module-header-text">
+        <h2>Module 2: Lua Programming Basics</h2>
+        <p>3 classes · First code ever! · Students write real Lua scripts inside Roblox Studio · Keep it fun, NOT a coding lecture</p>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">3</div>
+        <div class="class-title-text">
+          <h4>Introduction to Scripting</h4>
+          <span>Class 3 · 60 mins · First code = instant magic moment</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>What is a Script?</strong> A script is a set of instructions that tells the game what to do. Without scripts, your game is just a static 3D scene — nothing happens. Scripts add life: doors open, players earn points, enemies move.<br><br>
+          <strong>Where Scripts Live in Roblox:</strong><br>
+          • <strong>Script</strong> — Runs on the server (affects all players). Lives in ServerScriptService.<br>
+          • <strong>LocalScript</strong> — Runs on each player's device (UI, camera). Lives in StarterPlayerScripts.<br>
+          • <strong>ModuleScript</strong> — Reusable code. (Introduce later.)<br>
+          For now: use Script inside a Part or in ServerScriptService.<br><br>
+          <strong>How to Insert a Script:</strong> Click a Part in Explorer → right-click → Insert Object → Script. A code editor opens.<br><br>
+          <strong>First Lua Code — print():</strong> The "Hello World" of Roblox. print() sends a message to the Output panel. This is how developers check what's happening in their code.
+        </div>
+
+        <div class="section-label">💻 Code to Write Together</div>
+        <div class="code-block">
+<span class="cm">-- My first Roblox script!</span>
+<span class="cm">-- The print() function sends messages to Output</span>
+
+<span class="fn">print</span>(<span class="str">"Hello Bahria College!"</span>)
+<span class="fn">print</span>(<span class="str">"I am learning Lua programming"</span>)
+<span class="fn">print</span>(<span class="str">"I will build a Roblox game!"</span>)
+
+<span class="cm">-- warn() prints in yellow (useful for warnings)</span>
+<span class="fn">warn</span>(<span class="str">"This is a warning message"</span>)
+
+<span class="cm">-- error() prints in red (shows something went wrong)</span>
+<span class="cm">-- error("This is an error") -- commented out for now</span>
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Print Your Name</strong> — Write 3 print statements: your name, your favourite game, a joke. Check the Output panel to see them appear!</li>
+          <li><strong>Make a Part Glow</strong> — Insert a script into a Part. Use script.Parent to access the part, change its BrickColor and Material to Neon. The part changes colour when you press Play!</li>
+          <li><strong>Break and Fix</strong> — Intentionally delete a closing quote in a string. See the red error in Output. Then fix it. Students learn to READ errors — not fear them.</li>
+        </ul>
+
+        <div class="section-label">🖥️ Slides</div>
+        <ul class="item-list slides">
+          <li>Slide 1: "Scripts = the brain of your game" — brain graphic connecting to a Roblox game</li>
+          <li>Slide 2: Where scripts live — annotated Explorer screenshot</li>
+          <li>Slide 3: "How to insert a script" — step-by-step with screenshots</li>
+          <li>Slide 4: print() explained — code screenshot + Output result side by side</li>
+          <li>Slide 5: "Output is your best friend" — how to read green/yellow/red messages</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag purple">🖥️ First Script!</span>
+          <span class="tag green">✅ print()</span>
+          <span class="tag red">🐛 Error Reading</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">4</div>
+        <div class="class-title-text">
+          <h4>Variables & Data Types</h4>
+          <span>Class 4 · 60 mins · The most important concept in programming</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>Variables</strong> = labelled boxes that store information. A game needs to remember things: the player's score, their health, their name, whether a door is open. Variables store all of this.<br><br>
+          In Lua: <code>local variableName = value</code>. Always use <code>local</code> — it's best practice and faster.<br><br>
+          <strong>4 Data Types to Cover:</strong><br>
+          • <strong>number</strong> — Any number: 5, 3.14, -100. Used for score, health, speed.<br>
+          • <strong>string</strong> — Text in quotes: "Hello", "Player1". Used for names, messages, labels.<br>
+          • <strong>boolean</strong> — true or false only. Used for "is the door open?", "is the game over?"<br>
+          • <strong>nil</strong> — Means "nothing" or "doesn't exist yet". Every variable starts as nil if not assigned.<br><br>
+          <strong>String Concatenation:</strong> Join strings with <code>..</code> operator. "Hello " .. playerName = "Hello Ahmed". Very common in Roblox UI.<br><br>
+          <strong>type() function:</strong> Tells you the data type of any value. type(42) → "number". Great for debugging.
+        </div>
+
+        <div class="section-label">💻 Code to Write Together</div>
+        <div class="code-block">
+<span class="cm">-- Variables store information</span>
+<span class="kw">local</span> playerName = <span class="str">"Ahmed"</span>          <span class="cm">-- string</span>
+<span class="kw">local</span> playerScore = <span class="num">0</span>             <span class="cm">-- number</span>
+<span class="kw">local</span> playerHealth = <span class="num">100</span>          <span class="cm">-- number</span>
+<span class="kw">local</span> isGameOver = <span class="kw">false</span>          <span class="cm">-- boolean</span>
+<span class="kw">local</span> secretItem = <span class="kw">nil</span>            <span class="cm">-- nil (nothing yet)</span>
+
+<span class="cm">-- Print variables using concatenation (..)</span>
+<span class="fn">print</span>(<span class="str">"Player: "</span> .. playerName)
+<span class="fn">print</span>(<span class="str">"Score: "</span> .. playerScore)
+<span class="fn">print</span>(<span class="str">"Health: "</span> .. playerHealth)
+
+<span class="cm">-- Change a variable's value</span>
+playerScore = playerScore + <span class="num">10</span>
+<span class="fn">print</span>(<span class="str">"New Score: "</span> .. playerScore)  <span class="cm">-- prints 10</span>
+
+<span class="cm">-- Check data type</span>
+<span class="fn">print</span>(<span class="fn">type</span>(playerName))   <span class="cm">-- "string"</span>
+<span class="fn">print</span>(<span class="fn">type</span>(playerScore))  <span class="cm">-- "number"</span>
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>My Game Stats Card</strong> — Students create variables for: their character name, starting health (100), starting score (0), a favourite weapon name (string), and isAlive (boolean). Print a formatted stats card to Output.</li>
+          <li><strong>Score Simulator</strong> — Manually increase playerScore by 10 five times. Print after each. Watch the number go up. "This is exactly how a real score system works!"</li>
+          <li><strong>Type Detective</strong> — Teacher shows values on screen. Students guess the data type before running type(). First to answer correctly gets a point.</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag yellow">📦 Variables</span>
+          <span class="tag blue">🔢 Data Types</span>
+          <span class="tag green">🔗 Concatenation</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">5</div>
+        <div class="class-title-text">
+          <h4>Print Statements & Debugging Output</h4>
+          <span>Class 5 · 60 mins · Cement scripting basics with a real in-game effect</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>Recap + Extend:</strong> This class consolidates Modules 2's concepts and introduces <strong>wait()</strong> and <strong>game.Players</strong> — the two most used things in beginner Roblox scripts.<br><br>
+          <strong>wait(seconds):</strong> Pauses the script for a given time. Essential for animations, delays, countdowns. wait(2) pauses for 2 seconds.<br><br>
+          <strong>Accessing Game Objects via script.Parent:</strong> When a script is inside a Part, script.Parent refers to that Part. You can change its properties: script.Parent.BrickColor, script.Parent.Transparency, etc.<br><br>
+          <strong>game.Players.LocalPlayer:</strong> Gets the player running the game (in LocalScript). .Name gives their username. Very exciting for students — "your code knows who YOU are!"<br><br>
+          <strong>Comments in code:</strong> Two dashes -- start a comment. Comments are notes to yourself and future readers. Professional developers write lots of comments. Make it a habit from day 1.
+        </div>
+
+        <div class="section-label">💻 Code to Write Together</div>
+        <div class="code-block">
+<span class="cm">-- Blinking Part Script</span>
+<span class="cm">-- Insert this script INSIDE a Part</span>
+
+<span class="kw">local</span> part = script.Parent
+<span class="kw">local</span> blinkCount = <span class="num">0</span>
+
+<span class="cm">-- Loop forever</span>
+<span class="kw">while</span> <span class="kw">true</span> <span class="kw">do</span>
+    <span class="cm">-- Make the part invisible</span>
+    part.Transparency = <span class="num">1</span>
+    <span class="fn">wait</span>(<span class="num">0.5</span>)  <span class="cm">-- wait half a second</span>
+
+    <span class="cm">-- Make the part visible again</span>
+    part.Transparency = <span class="num">0</span>
+    <span class="fn">wait</span>(<span class="num">0.5</span>)
+
+    blinkCount = blinkCount + <span class="num">1</span>
+    <span class="fn">print</span>(<span class="str">"Blinked "</span> .. blinkCount .. <span class="str">" times"</span>)
+<span class="kw">end</span>
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Disco Floor</strong> — Multiple parts with scripts changing BrickColor rapidly using wait(). Each part blinks a different colour at a different speed. When played, it looks like a dance floor!</li>
+          <li><strong>Welcome Message Script</strong> — LocalScript that prints "Welcome, [PlayerName]! Your adventure begins!" to Output when game starts. First time students see code knowing who THEY are.</li>
+          <li><strong>Debug Challenge</strong> — Teacher gives students 3 scripts with bugs (missing quotes, wrong property name, missing "end"). Students race to find and fix all 3 bugs.</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag purple">⏱️ wait()</span>
+          <span class="tag orange">🪩 Disco Floor!</span>
+          <span class="tag red">🐛 Bug Hunt</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MODULE 3 ══════════════════ -->
+<div id="mod3" class="section">
+  <div class="module-detail">
+    <div class="module-header">
+      <div class="module-header-icon">⚡</div>
+      <div class="module-header-text">
+        <h2>Module 3: Interactivity & Events</h2>
+        <p>2 classes · This is when things get EXCITING — student actions trigger code · Touch a brick = something happens</p>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">6</div>
+        <div class="class-title-text">
+          <h4>Events in Roblox Studio</h4>
+          <span>Class 6 · 60 mins · "Touch this brick to WIN" moment</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>What is an Event?</strong> An event is something that happens in the game that your code can "listen" for and respond to. Examples: a player touches a part, a player joins the game, a button is clicked, a player dies.<br><br>
+          <strong>The :Connect() Pattern — most important syntax in Roblox:</strong><br>
+          <code>part.Touched:Connect(function(hit) ... end)</code><br>
+          This says: "When this part is touched, run this function with 'hit' being whatever touched it."<br><br>
+          <strong>The 3 Most Important Events for Beginners:</strong><br>
+          • <strong>Part.Touched</strong> — Fires when anything touches the part (player, other part)<br>
+          • <strong>Players.PlayerAdded</strong> — Fires when a player joins the game<br>
+          • <strong>Players.PlayerRemoving</strong> — Fires when a player leaves<br><br>
+          <strong>Checking if hit is a Player:</strong> Part.Touched fires for EVERYTHING including other parts. Use <code>hit.Parent:FindFirstChild("Humanoid")</code> to check if what touched the part is actually a player character.
+        </div>
+
+        <div class="section-label">💻 Code to Write Together</div>
+        <div class="code-block">
+<span class="cm">-- Kill Brick Script</span>
+<span class="cm">-- Touching this part reduces health to 0</span>
+
+<span class="kw">local</span> killBrick = script.Parent
+killBrick.BrickColor = BrickColor.<span class="fn">new</span>(<span class="str">"Bright red"</span>)
+killBrick.Material = Enum.Material.Neon
+
+<span class="kw">local</span> debounce = <span class="kw">false</span>  <span class="cm">-- prevents multiple triggers</span>
+
+killBrick.Touched:<span class="fn">Connect</span>(<span class="kw">function</span>(hit)
+    <span class="cm">-- Check if a player touched it</span>
+    <span class="kw">local</span> humanoid = hit.Parent:<span class="fn">FindFirstChild</span>(<span class="str">"Humanoid"</span>)
+
+    <span class="kw">if</span> humanoid <span class="kw">and not</span> debounce <span class="kw">then</span>
+        debounce = <span class="kw">true</span>
+        <span class="fn">print</span>(hit.Parent.Name .. <span class="str">" touched the kill brick!"</span>)
+        humanoid.Health = <span class="num">0</span>  <span class="cm">-- kill the player!</span>
+        <span class="fn">wait</span>(<span class="num">1</span>)
+        debounce = <span class="kw">false</span>
+    <span class="kw">end</span>
+<span class="kw">end</span>)
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Kill Brick</strong> — Build the classic Roblox kill brick. Red part, touch it = instant death. Kids LOVE this. Test by walking their character into it.</li>
+          <li><strong>Finish Line</strong> — Build a "winner pad" — when touched, prints "YOU WIN! 🎉" to Output and changes the pad to gold. Add to their existing obby!</li>
+          <li><strong>Healing Pad</strong> — Green pad that sets Humanoid.Health to 100 when touched. Now obby has kill bricks AND healing pads — mini game mechanics!</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag red">💀 Kill Brick</span>
+          <span class="tag green">💚 Healing Pad</span>
+          <span class="tag yellow">🏁 Finish Line</span>
+          <span class="tag purple">⚡ .Touched Event</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">7</div>
+        <div class="class-title-text">
+          <h4>Functions in Lua</h4>
+          <span>Class 7 · 60 mins · Organise code like a pro</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>Functions</strong> = reusable blocks of code with a name. Instead of writing the same code 10 times, write it once in a function and call the function 10 times.<br><br>
+          Analogy: A function is like a recipe. You write the recipe once (define the function). Then you "cook it" whenever you want (call the function).<br><br>
+          <strong>Syntax:</strong><br>
+          <code>local function functionName(parameter1, parameter2)</code><br>
+          <code>    -- code here</code><br>
+          <code>    return result  -- optional</code><br>
+          <code>end</code><br><br>
+          <strong>Parameters</strong> = inputs to a function (like ingredients in a recipe).<br>
+          <strong>Return values</strong> = output from a function (like the finished dish).<br><br>
+          <strong>Why functions matter in Roblox:</strong> Every event handler IS a function. Reusable functions keep code clean. If you change one function, it updates everywhere it's called.
+        </div>
+
+        <div class="section-label">💻 Code to Write Together</div>
+        <div class="code-block">
+<span class="cm">-- Functions make code reusable and organised</span>
+
+<span class="cm">-- Function to give a player coins</span>
+<span class="kw">local function</span> <span class="fn">giveCoins</span>(player, amount)
+    <span class="fn">print</span>(player.Name .. <span class="str">" received "</span> .. amount .. <span class="str">" coins!"</span>)
+    <span class="cm">-- We'll connect to leaderstats in Module 4</span>
+<span class="kw">end</span>
+
+<span class="cm">-- Function to teleport a player to a position</span>
+<span class="kw">local function</span> <span class="fn">teleportPlayer</span>(character, position)
+    character:FindFirstChild(<span class="str">"HumanoidRootPart"</span>).CFrame =
+        CFrame.<span class="fn">new</span>(position)
+    <span class="fn">print</span>(<span class="str">"Player teleported!"</span>)
+<span class="kw">end</span>
+
+<span class="cm">-- Function to check if player is alive</span>
+<span class="kw">local function</span> <span class="fn">isAlive</span>(character)
+    <span class="kw">local</span> humanoid = character:<span class="fn">FindFirstChild</span>(<span class="str">"Humanoid"</span>)
+    <span class="kw">if</span> humanoid <span class="kw">then</span>
+        <span class="kw">return</span> humanoid.Health > <span class="num">0</span>
+    <span class="kw">end</span>
+    <span class="kw">return</span> <span class="kw">false</span>
+<span class="kw">end</span>
+
+<span class="cm">-- Call the giveCoins function</span>
+<span class="cm">-- giveCoins(player, 50)  -- would give 50 coins</span>
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Build a Power-Up System</strong> — Function that increases WalkSpeed (makes player faster). Touching a yellow star part calls the function. Touch a red warning part calls a "slow down" function. Two functions, two power-up types!</li>
+          <li><strong>Checkpoint Teleporter</strong> — Function that teleports the player back to start. Kill brick calls this function instead of directly killing. Students see how functions make code cleaner.</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag blue">🍳 Function Recipe</span>
+          <span class="tag yellow">⚡ Power-Ups!</span>
+          <span class="tag green">📍 Teleporter</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MODULE 4 ══════════════════ -->
+<div id="mod4" class="section">
+  <div class="module-detail">
+    <div class="module-header">
+      <div class="module-header-icon">🏆</div>
+      <div class="module-header-text">
+        <h2>Module 4: Game Mechanics</h2>
+        <p>2 classes · Score systems + leaderboards = this feels like a REAL game · Students get very competitive here</p>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">8</div>
+        <div class="class-title-text">
+          <h4>Score Systems</h4>
+          <span>Class 8 · 60 mins · "I have more points than you!" energy</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>IntValue and NumberValue:</strong> Roblox has special objects that store numbers and sync across server and clients. Insert an IntValue into a player to track their score.<br><br>
+          <strong>leaderstats folder:</strong> This is a special Folder object named exactly "leaderstats" placed inside a Player. Roblox automatically shows any values inside it on the default leaderboard HUD.<br><br>
+          <strong>Players.PlayerAdded Event:</strong> Use this to set up leaderstats for every player when they join. This is where the score system starts.<br><br>
+          <strong>Coin Pickups:</strong> Place coin parts in the world. When touched, give the player coins (increase their score) and destroy the coin part. Classic Roblox game loop!
+        </div>
+
+        <div class="section-label">💻 Code to Write Together</div>
+        <div class="code-block">
+<span class="cm">-- Score System Script</span>
+<span class="cm">-- Place in ServerScriptService</span>
+
+<span class="kw">local</span> Players = game:<span class="fn">GetService</span>(<span class="str">"Players"</span>)
+
+<span class="cm">-- Setup leaderstats when a player joins</span>
+Players.PlayerAdded:<span class="fn">Connect</span>(<span class="kw">function</span>(player)
+    <span class="cm">-- Create the leaderstats folder</span>
+    <span class="kw">local</span> leaderstats = Instance.<span class="fn">new</span>(<span class="str">"Folder"</span>)
+    leaderstats.Name = <span class="str">"leaderstats"</span>
+    leaderstats.Parent = player
+
+    <span class="cm">-- Create a Coins value</span>
+    <span class="kw">local</span> coins = Instance.<span class="fn">new</span>(<span class="str">"IntValue"</span>)
+    coins.Name = <span class="str">"Coins"</span>
+    coins.Value = <span class="num">0</span>
+    coins.Parent = leaderstats
+
+    <span class="cm">-- Create a Stage value (for obby)</span>
+    <span class="kw">local</span> stage = Instance.<span class="fn">new</span>(<span class="str">"IntValue"</span>)
+    stage.Name = <span class="str">"Stage"</span>
+    stage.Value = <span class="num">1</span>
+    stage.Parent = leaderstats
+
+    <span class="fn">print</span>(player.Name .. <span class="str">" joined! Stats created."</span>)
+<span class="kw">end</span>)
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Coin Collection Game</strong> — Scatter 10 yellow sphere parts around their obby. Each has a Script: when touched by a player, add 10 coins to their leaderstats and destroy the coin. The coins appear on the HUD instantly — kids go wild seeing their score go up!</li>
+          <li><strong>Score Race</strong> — Teacher starts a 2-minute timer. Students collect as many coins as possible in their game. Compare scores at the end.</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag yellow">🪙 Coin Pickups</span>
+          <span class="tag green">📊 Live Score HUD</span>
+          <span class="tag orange">🏃 Score Race</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">9</div>
+        <div class="class-title-text">
+          <h4>Leaderboards</h4>
+          <span>Class 9 · 60 mins · Competitive multiplayer moment</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>The Default Roblox Leaderboard:</strong> The leaderstats folder from Class 8 automatically appears on the in-game leaderboard (press Tab in-game). Multiple values = multiple columns. Students discover this is built-in — excitement!<br><br>
+          <strong>DataStoreService (brief intro):</strong> Scores reset when a server restarts. DataStores save data permanently. Introduce the concept but keep code simple using a pre-built template. Focus: "This is what lets your Robux, inventory, and progress survive when you close Roblox."<br><br>
+          <strong>OrderedDataStore for Global Leaderboards:</strong> Advanced concept — briefly show how top Roblox games have global "All Time Best" leaderboards. Students see where they can go after this course.<br><br>
+          <strong>Multiple Stat Types:</strong> Add different stat columns: Wins, Deaths, Time Played. Show how each appears on the leaderboard.
+        </div>
+
+        <div class="section-label">💻 Code to Write Together</div>
+        <div class="code-block">
+<span class="cm">-- Enhanced Leaderboard - Add Wins and Deaths tracking</span>
+<span class="cm">-- Add to PlayerAdded function from Class 8</span>
+
+Players.PlayerAdded:<span class="fn">Connect</span>(<span class="kw">function</span>(player)
+    <span class="kw">local</span> leaderstats = Instance.<span class="fn">new</span>(<span class="str">"Folder"</span>)
+    leaderstats.Name = <span class="str">"leaderstats"</span>
+    leaderstats.Parent = player
+
+    <span class="cm">-- Coins stat</span>
+    <span class="kw">local</span> coins = Instance.<span class="fn">new</span>(<span class="str">"IntValue"</span>)
+    coins.Name = <span class="str">"Coins"</span>
+    coins.Value = <span class="num">0</span>
+    coins.Parent = leaderstats
+
+    <span class="cm">-- Wins stat</span>
+    <span class="kw">local</span> wins = Instance.<span class="fn">new</span>(<span class="str">"IntValue"</span>)
+    wins.Name = <span class="str">"Wins"</span>
+    wins.Value = <span class="num">0</span>
+    wins.Parent = leaderstats
+
+    <span class="cm">-- Track when player's character dies</span>
+    player.CharacterAdded:<span class="fn">Connect</span>(<span class="kw">function</span>(character)
+        <span class="kw">local</span> humanoid = character:<span class="fn">WaitForChild</span>(<span class="str">"Humanoid"</span>)
+        humanoid.Died:<span class="fn">Connect</span>(<span class="kw">function</span>()
+            <span class="fn">print</span>(player.Name .. <span class="str">" died!"</span>)
+            <span class="cm">-- Could add a Deaths counter here</span>
+        <span class="kw">end</span>)
+    <span class="kw">end</span>)
+<span class="kw">end</span>)
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Multi-Stat Leaderboard</strong> — Add Coins + Wins + Stage to the leaderboard. Test in Studio with multiple local test players (Test → Local Server → 2 players). See both players on the leaderboard!</li>
+          <li><strong>Win Condition</strong> — When player reaches the finish platform (from their obby), increment their Wins stat. Students compete to see who gets the most wins!</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag purple">🏆 Leaderboard</span>
+          <span class="tag blue">👥 Multiplayer Test</span>
+          <span class="tag green">🥇 Win Counter</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MODULE 5 ══════════════════ -->
+<div id="mod5" class="section">
+  <div class="module-detail">
+    <div class="module-header">
+      <div class="module-header-icon">🧠</div>
+      <div class="module-header-text">
+        <h2>Module 5: Logic & Gameplay Systems</h2>
+        <p>2 classes · If/then conditions + building complete game rules · Games start feeling professional</p>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">10</div>
+        <div class="class-title-text">
+          <h4>Conditional Statements (if/then)</h4>
+          <span>Class 10 · 60 mins · Games make decisions — now your code will too</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>if/then/else/elseif/end — the decision-maker of code:</strong><br>
+          IF a condition is true → run this code. ELSE → run different code.<br>
+          Every game decision uses this: IF player has 0 health → game over. IF player has 100 coins → unlock door. IF player reaches stage 5 → show win screen.<br><br>
+          <strong>Comparison Operators:</strong><br>
+          • == (equals) · ~= (not equals) · > (greater than) · < (less than) · >= (greater or equal) · <= (less or equal)<br><br>
+          <strong>Logical Operators:</strong><br>
+          • <code>and</code> — both conditions must be true<br>
+          • <code>or</code> — at least one condition true<br>
+          • <code>not</code> — reverses a condition<br><br>
+          <strong>Nested if statements:</strong> if inside another if — for complex conditions like "IF player is alive AND has coins AND is in the right area."
+        </div>
+
+        <div class="section-label">💻 Code to Write Together</div>
+        <div class="code-block">
+<span class="cm">-- Conditional Statements in Roblox</span>
+
+<span class="kw">local</span> playerHealth = <span class="num">75</span>
+<span class="kw">local</span> playerCoins = <span class="num">120</span>
+
+<span class="cm">-- Basic if/then/else</span>
+<span class="kw">if</span> playerHealth <= <span class="num">0</span> <span class="kw">then</span>
+    <span class="fn">print</span>(<span class="str">"Game Over!"</span>)
+<span class="kw">elseif</span> playerHealth < <span class="num">30</span> <span class="kw">then</span>
+    <span class="fn">print</span>(<span class="str">"Warning: Low health!"</span>)
+<span class="kw">elseif</span> playerHealth < <span class="num">60</span> <span class="kw">then</span>
+    <span class="fn">print</span>(<span class="str">"Take care, health is medium"</span>)
+<span class="kw">else</span>
+    <span class="fn">print</span>(<span class="str">"Healthy! Keep going!"</span>)
+<span class="kw">end</span>
+
+<span class="cm">-- Using AND operator</span>
+<span class="kw">if</span> playerCoins >= <span class="num">100</span> <span class="kw">and</span> playerHealth > <span class="num">0</span> <span class="kw">then</span>
+    <span class="fn">print</span>(<span class="str">"You can unlock the secret door!"</span>)
+<span class="kw">end</span>
+
+<span class="cm">-- Lock/Unlock door based on coins</span>
+<span class="kw">local function</span> <span class="fn">checkDoor</span>(player)
+    <span class="kw">local</span> coins = player.leaderstats.Coins.Value
+    <span class="kw">if</span> coins >= <span class="num">50</span> <span class="kw">then</span>
+        <span class="fn">print</span>(<span class="str">"Door unlocked for "</span> .. player.Name)
+        <span class="cm">-- Make door transparent + non-collidable</span>
+        script.Parent.Transparency = <span class="num">0.8</span>
+        script.Parent.CanCollide = <span class="kw">false</span>
+    <span class="kw">else</span>
+        <span class="fn">print</span>(<span class="str">"Need 50 coins to open this door!"</span>)
+    <span class="kw">end</span>
+<span class="kw">end</span>
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Coin Door</strong> — Build a locked door (a Part blocking a path). Script: when player touches it, check if they have 50+ coins. If YES → door opens (becomes invisible + non-collidable). If NO → print "Need 50 coins!" Great game design!</li>
+          <li><strong>Health Alarm System</strong> — Script that monitors player health every second. Under 30% → part turns red and flashes. Over 70% → part turns green. Students see if/elseif in action visually.</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag blue">🚪 Coin Door</span>
+          <span class="tag red">❤️ Health Alarm</span>
+          <span class="tag purple">🔀 if/elseif/else</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">11</div>
+        <div class="class-title-text">
+          <h4>Gameplay Logic & Rules</h4>
+          <span>Class 11 · 60 mins · Build a complete game loop with win/lose conditions</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>Game Loop:</strong> Most games follow a loop: Start → Play → Check Condition → Win or Lose → Restart. Code this explicitly.<br><br>
+          <strong>for loops:</strong> Repeat code a set number of times. <code>for i = 1, 10 do ... end</code>. Used for: spawning multiple coins, counting down a timer, creating rows of obstacles.<br><br>
+          <strong>while loops:</strong> Repeat as long as a condition is true. <code>while gameRunning do ... end</code>. Used for game loop, countdown timers, continuous monitoring.<br><br>
+          <strong>Countdown Timer:</strong> Combine while loop + wait(1) + if/then to build a classic countdown. When timer hits 0 → game over. This is in almost every Roblox game!<br><br>
+          <strong>Spawn Points (SpawnLocation):</strong> Insert a SpawnLocation part. Players respawn here when they die. Set TeamColor to match.
+        </div>
+
+        <div class="section-label">💻 Code to Write Together</div>
+        <div class="code-block">
+<span class="cm">-- Complete Game Timer System</span>
+<span class="cm">-- Place in ServerScriptService</span>
+
+<span class="kw">local</span> gameTime = <span class="num">60</span>       <span class="cm">-- 60 seconds per round</span>
+<span class="kw">local</span> gameRunning = <span class="kw">true</span>
+
+<span class="cm">-- Countdown loop</span>
+<span class="kw">while</span> gameRunning <span class="kw">and</span> gameTime > <span class="num">0</span> <span class="kw">do</span>
+    <span class="fn">print</span>(<span class="str">"Time left: "</span> .. gameTime .. <span class="str">" seconds"</span>)
+    <span class="fn">wait</span>(<span class="num">1</span>)
+    gameTime = gameTime - <span class="num">1</span>
+<span class="kw">end</span>
+
+<span class="cm">-- Game over!</span>
+<span class="fn">print</span>(<span class="str">"TIME'S UP! Game Over!"</span>)
+gameRunning = <span class="kw">false</span>
+
+<span class="cm">-- Spawn 10 coins using a for loop</span>
+<span class="kw">local function</span> <span class="fn">spawnCoins</span>(count)
+    <span class="kw">for</span> i = <span class="num">1</span>, count <span class="kw">do</span>
+        <span class="kw">local</span> coin = Instance.<span class="fn">new</span>(<span class="str">"Part"</span>)
+        coin.Shape = Enum.PartType.Ball
+        coin.BrickColor = BrickColor.<span class="fn">new</span>(<span class="str">"Bright yellow"</span>)
+        coin.Size = Vector3.<span class="fn">new</span>(<span class="num">2</span>, <span class="num">2</span>, <span class="num">2</span>)
+        coin.Position = Vector3.<span class="fn">new</span>(
+            math.<span class="fn">random</span>(-<span class="num">50</span>, <span class="num">50</span>),  <span class="cm">-- random X</span>
+            <span class="num">3</span>,                      <span class="cm">-- Y (height)</span>
+            math.<span class="fn">random</span>(-<span class="num">50</span>, <span class="num">50</span>)   <span class="cm">-- random Z</span>
+        )
+        coin.Parent = game.Workspace
+        <span class="fn">print</span>(<span class="str">"Spawned coin #"</span> .. i)
+    <span class="kw">end</span>
+<span class="kw">end</span>
+
+<span class="fn">spawnCoins</span>(<span class="num">10</span>)  <span class="cm">-- Spawn 10 coins at random positions</span>
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Timed Coin Rush</strong> — 60-second timer. Random coins spawn every 5 seconds. Player collects as many as possible before time runs out. This IS a complete mini-game — students built it themselves!</li>
+          <li><strong>Stage Gate System</strong> — For the obby: each stage has a gate that only opens when Stage value matches. Reaching the gate advances stage. Now obby has real progression!</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag orange">⏱️ Game Timer</span>
+          <span class="tag yellow">🪙 Random Coin Spawn</span>
+          <span class="tag purple">🔢 for loops</span>
+          <span class="tag green">🏆 Complete Game Loop!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MODULE 6 ══════════════════ -->
+<div id="mod6" class="section">
+  <div class="module-detail">
+    <div class="module-header">
+      <div class="module-header-icon">🖼️</div>
+      <div class="module-header-text">
+        <h2>Module 6: User Interface Design</h2>
+        <p>1 class · GUI = what players see on screen · Makes games look professional instantly</p>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">12</div>
+        <div class="class-title-text">
+          <h4>GUI Elements: Text Labels & Buttons</h4>
+          <span>Class 12 · 60 mins · "My game has a real menu!" reaction</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>What is GUI?</strong> Graphical User Interface — any 2D element shown on screen over the game world. Health bars, score displays, menus, popups, buttons, chat boxes — all GUI.<br><br>
+          <strong>Where GUI lives in Roblox:</strong><br>
+          • <strong>ScreenGui</strong> — A container placed in StarterGui. Everything inside appears on every player's screen.<br>
+          • <strong>SurfaceGui</strong> — GUI attached to a 3D Part's surface (like a billboard in the game world).<br>
+          • <strong>BillboardGui</strong> — Floats above a part in the world space (name tags above NPCs).<br><br>
+          <strong>Key GUI Objects:</strong><br>
+          • <strong>Frame</strong> — A rectangle container (like a div in HTML). Background colour, size, position.<br>
+          • <strong>TextLabel</strong> — Displays text. Non-interactive. For score displays, timer, status messages.<br>
+          • <strong>TextButton</strong> — Clickable button with text. Used for menus, play buttons, shop buttons.<br>
+          • <strong>ImageLabel</strong> — Displays a Roblox image asset ID. For icons, logos, health bar fill.<br><br>
+          <strong>UDim2 for positioning:</strong> GUI elements use UDim2.new(scaleX, offsetX, scaleY, offsetY). Scale is 0–1 (percentage of screen). Offset is pixels. UDim2.new(0.5, 0, 0.5, 0) = center of screen.
+        </div>
+
+        <div class="section-label">💻 Code to Write Together</div>
+        <div class="code-block">
+<span class="cm">-- GUI Script - Place LocalScript in StarterPlayerScripts</span>
+
+<span class="kw">local</span> Players = game:<span class="fn">GetService</span>(<span class="str">"Players"</span>)
+<span class="kw">local</span> player = Players.LocalPlayer
+<span class="kw">local</span> playerGui = player.PlayerGui
+
+<span class="cm">-- Create a ScreenGui</span>
+<span class="kw">local</span> screenGui = Instance.<span class="fn">new</span>(<span class="str">"ScreenGui"</span>)
+screenGui.Parent = playerGui
+
+<span class="cm">-- Create a score display frame</span>
+<span class="kw">local</span> frame = Instance.<span class="fn">new</span>(<span class="str">"Frame"</span>)
+frame.Size = UDim2.<span class="fn">new</span>(<span class="num">0.2</span>, <span class="num">0</span>, <span class="num">0.08</span>, <span class="num">0</span>)     <span class="cm">-- 20% wide, 8% tall</span>
+frame.Position = UDim2.<span class="fn">new</span>(<span class="num">0.01</span>, <span class="num">0</span>, <span class="num">0.01</span>, <span class="num">0</span>) <span class="cm">-- top-left</span>
+frame.BackgroundColor3 = Color3.<span class="fn">fromRGB</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>)
+frame.BackgroundTransparency = <span class="num">0.5</span>
+frame.Parent = screenGui
+
+<span class="cm">-- Score label inside the frame</span>
+<span class="kw">local</span> scoreLabel = Instance.<span class="fn">new</span>(<span class="str">"TextLabel"</span>)
+scoreLabel.Size = UDim2.<span class="fn">new</span>(<span class="num">1</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>) <span class="cm">-- fill parent frame</span>
+scoreLabel.Text = <span class="str">"🪙 Coins: 0"</span>
+scoreLabel.TextColor3 = Color3.<span class="fn">fromRGB</span>(<span class="num">255</span>, <span class="num">215</span>, <span class="num">0</span>) <span class="cm">-- gold</span>
+scoreLabel.BackgroundTransparency = <span class="num">1</span>
+scoreLabel.TextScaled = <span class="kw">true</span>
+scoreLabel.FontFace = Font.<span class="fn">fromEnum</span>(Enum.Font.GothamBold)
+scoreLabel.Parent = frame
+
+<span class="cm">-- Update label when coins change</span>
+<span class="kw">local</span> coins = player:WaitForChild(<span class="str">"leaderstats"</span>):WaitForChild(<span class="str">"Coins"</span>)
+coins.Changed:<span class="fn">Connect</span>(<span class="kw">function</span>(newValue)
+    scoreLabel.Text = <span class="str">"🪙 Coins: "</span> .. newValue
+<span class="kw">end</span>)
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Custom HUD</strong> — Build a coins display + timer display using frames and text labels. Style it: choose colours, fonts, position. Each student's HUD looks different.</li>
+          <li><strong>Play Button Menu</strong> — ScreenGui with a "START GAME" TextButton. When clicked: hide the menu frame. Show a countdown. This is a real game menu!</li>
+          <li><strong>GUI Makeover Contest</strong> — Who can design the most professional-looking HUD in 15 minutes? Show on projector. Class votes.</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag blue">🖼️ HUD Design</span>
+          <span class="tag green">▶️ Start Menu</span>
+          <span class="tag yellow">🏆 GUI Contest</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MODULE 7 ══════════════════ -->
+<div id="mod7" class="section">
+  <div class="module-detail">
+    <div class="module-header">
+      <div class="module-header-icon">🔨</div>
+      <div class="module-header-text">
+        <h2>Module 7: Final Project Development</h2>
+        <p>2 classes · Students combine ALL skills into one complete, original game · Teacher = creative director, not instructor</p>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">13</div>
+        <div class="class-title-text">
+          <h4>Combining Building & Scripting</h4>
+          <span>Class 13 · 60 mins · Design Document + Build Sprint</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>Game Design Document (GDD) — keep it simple:</strong><br>
+          Professional game studios plan before building. Students fill a 1-page GDD:<br>
+          • Game Title & Genre (Obby, Simulator, Survival, Tycoon, Treasure Hunt)<br>
+          • Story / Theme (Space, Jungle, City, Fantasy, Karachi — local ideas work great!)<br>
+          • Core Mechanic (What does the player DO every 30 seconds?)<br>
+          • Win Condition / Lose Condition<br>
+          • 3 Features they WILL include (score, timer, at least 2 types of parts)<br><br>
+          <strong>Recommended Starter Games for Students:</strong><br>
+          • <strong>Obby+</strong> — Classic obstacle course with coins, timer, stage progression (easiest)<br>
+          • <strong>Treasure Hunt</strong> — Open world, find hidden gems, compete on leaderboard (medium)<br>
+          • <strong>Survival Island</strong> — Stay alive, avoid hazards, collect food (medium)<br>
+          • <strong>Maze Runner</strong> — Randomly spawned maze, collect items, reach exit (hard)<br><br>
+          <strong>Assets from Toolbox:</strong> Free models save time! Search "tree", "house", "car", "weapon" in Toolbox. Use free Roblox models to fill your world quickly.
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>GDD Workshop</strong> — 15 minutes: students fill the Game Design Document on paper. Teacher approves each one — ensure it's achievable in 1 build class.</li>
+          <li><strong>World Building Sprint</strong> — 35 minutes: build the map/world for your game using tools and Toolbox assets. No scripting yet — just the 3D environment.</li>
+          <li><strong>Peer Map Review</strong> — Last 10 minutes: show your map to the person next to you. One compliment, one suggestion.</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag blue">📋 Game Design Doc</span>
+          <span class="tag orange">🗺️ World Building</span>
+          <span class="tag purple">🤝 Peer Review</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">14</div>
+        <div class="class-title-text">
+          <h4>Game Iteration & Improvements</h4>
+          <span>Class 14 · 60 mins · Add all scripts, polish, test</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>Iteration = the core of game development:</strong> No game is perfect on the first try. Professional developers build → test → get feedback → improve → repeat. This class is full iteration.<br><br>
+          <strong>Checklist for "Minimum Viable Game" (must-haves):</strong><br>
+          ☐ Player can spawn and move around<br>
+          ☐ There is a clear goal (collect X / reach Y / survive Z seconds)<br>
+          ☐ Score/Leaderstats working<br>
+          ☐ Win condition and lose condition coded<br>
+          ☐ At least one interactive element (touching something does something)<br>
+          ☐ GUI showing relevant info (score/timer)<br><br>
+          <strong>Polish Checklist (nice-to-haves):</strong><br>
+          ☐ Background music (insert Audio from Toolbox, set Looped = true)<br>
+          ☐ Sound effects on key events (coin collect, death, win)<br>
+          ☐ Lighting effects (use Atmosphere, ColorCorrection in Lighting)<br>
+          ☐ Custom game thumbnail concept
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Script Integration Day</strong> — Students add all scripts from modules 3–6 into their final game. Teacher circulates and unblocks students. Use the MVG checklist as a progress tracker.</li>
+          <li><strong>Playtest Partner</strong> — With 15 min left: swap computers. Play each other's game for 5 minutes. Write 2 things you liked and 1 thing to improve on a sticky note.</li>
+          <li><strong>Sound Design</strong> — Add one background music track and one sound effect. Search "Roblox ambient music" in Toolbox.</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag green">✅ MVG Checklist</span>
+          <span class="tag orange">🔄 Iteration</span>
+          <span class="tag blue">🎵 Sound Design</span>
+          <span class="tag purple">🎮 Playtesting</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MODULE 8 ══════════════════ -->
+<div id="mod8" class="section">
+  <div class="module-detail">
+    <div class="module-header">
+      <div class="module-header-icon">🚀</div>
+      <div class="module-header-text">
+        <h2>Module 8: Testing & Publishing</h2>
+        <p>2 classes · Debug your game · Then PUBLISH it live on Roblox for the world to play · Grand finale!</p>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">15</div>
+        <div class="class-title-text">
+          <h4>Debugging Basics</h4>
+          <span>Class 15 · 60 mins · Fix everything before launch day</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>What is a Bug?</strong> Any unintended behaviour in code. Named after a literal moth found in an early computer in 1947! All code has bugs. The skill is finding and fixing them efficiently.<br><br>
+          <strong>Types of Bugs in Roblox:</strong><br>
+          • <strong>Syntax Error</strong> — Code is written incorrectly. Roblox catches these and shows a red Output message with a line number. Fix: read the error message carefully.<br>
+          • <strong>Logic Error</strong> — Code runs but does the wrong thing. Example: coins increase when player dies instead of when they collect a coin. Fix: trace through your logic step by step.<br>
+          • <strong>Runtime Error</strong> — Code was fine, then something changed and it broke. Example: trying to access a part that was destroyed. Fix: add nil checks.<br><br>
+          <strong>Debugging Tools in Roblox Studio:</strong><br>
+          • <strong>Output panel</strong> — Your #1 tool. Read error messages. Line numbers are clues.<br>
+          • <strong>Print debugging</strong> — Add print() before every suspicious line. "Did the code reach here?"<br>
+          • <strong>Script Profiler</strong> — Find performance issues (lag causes).<br>
+          • <strong>Test → Play Here</strong> — Test from your spawn without selecting a team.<br>
+          • <strong>Local Server Test</strong> — Test with multiple simulated players.
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Bug Bounty Hunt</strong> — Teacher gives students 3 broken scripts with different bug types. Each bug fixed = 1 point. Most bugs fixed in 20 minutes wins. Build systematic debugging skills!</li>
+          <li><strong>Fix Your Own Game</strong> — Students run their final project, note every issue they find in a bug list, and fix each one. At end of class: compare before/after lists.</li>
+          <li><strong>Error Message Decode</strong> — Show 5 Roblox error messages on slides. Students explain what each one means and how to fix it. Demystifies scary red text!</li>
+        </ul>
+
+        <div class="section-label">🖥️ Slides</div>
+        <ul class="item-list slides">
+          <li>Slide 1: "The first ever computer bug" — photo of the actual moth, 1947. Great story starter!</li>
+          <li>Slide 2: 3 types of bugs with examples from Roblox</li>
+          <li>Slide 3: "How to read an error message" — annotated Output screenshot</li>
+          <li>Slide 4: Bug Bounty Hunt challenge card</li>
+          <li>Slide 5: Pre-publish final checklist</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag red">🐛 Bug Hunt</span>
+          <span class="tag blue">🔍 Error Reading</span>
+          <span class="tag green">✅ Fix Checklist</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-header" onclick="toggleClass(this)">
+        <div class="class-num-badge">16</div>
+        <div class="class-title-text">
+          <h4>🎉 PUBLISHING DAY — Go Live on Roblox!</h4>
+          <span>Class 16 · The biggest day · Invite parents · Games go live for the WORLD to play</span>
+        </div>
+        <div class="class-chevron">▾</div>
+      </div>
+      <div class="class-body">
+        <div class="section-label">📋 What to Teach</div>
+        <div class="content-block">
+          <strong>Publishing to Roblox — Step by Step:</strong><br>
+          1. File → Publish to Roblox As → fill in Name, Description, Genre<br>
+          2. Set game to <strong>Public</strong> (not Private)<br>
+          3. Set thumbnail — screenshot your best game moment<br>
+          4. Click Publish. Game is now LIVE on roblox.com!<br>
+          5. Share the game link — friends can find and play it right now.<br><br>
+          <strong>Game Page Setup on roblox.com:</strong><br>
+          • Description — write 2–3 sentences describing your game<br>
+          • Genre tag — Obby, Adventure, Fighting, etc.<br>
+          • Thumbnail — take a good in-game screenshot<br>
+          • Maximum players — set to 10 for a class game<br><br>
+          <strong>What happens after publishing:</strong> The game appears on your Roblox profile. Anyone can search for it. If it gets plays and likes, it can appear in search results. Some Roblox developers started exactly like this — and now earn millions!
+        </div>
+
+        <div class="section-label">🎮 Activities</div>
+        <ul class="item-list activities">
+          <li><strong>Publish Your Game</strong> — Walk through every student step by step. Don't rush. Every student publishes before the class ends. This is a life-changing moment!</li>
+          <li><strong>Game Showcase</strong> — Every student presents their live game on the projector for 2 minutes. Share their Roblox game link. Class plays each other's games on their phones!</li>
+          <li><strong>Certificate Ceremony</strong> — Print "Certified Roblox Developer" certificates with the student's name and game title. Individual achievement titles: Best Map Builder, Best Scripter, Most Creative Game, Most Polished Game.</li>
+          <li><strong>What's Next?</strong> — 5-minute talk: Advanced Lua, DataStores, Advanced GUIs, Monetization, Roblox DevForum, YouTube tutorials. Plant the seed for continued learning.</li>
+        </ul>
+
+        <div class="section-label">🖥️ Slides for Launch Day</div>
+        <ul class="item-list slides">
+          <li>Slide 1: "TODAY YOUR GAME GOES LIVE" — massive text, fireworks graphic</li>
+          <li>Slide 2: Step-by-step publishing guide with screenshots</li>
+          <li>Slide 3: Student game showcase — show each game's title and genre</li>
+          <li>Slide 4: Certificate template on screen for photo opportunity</li>
+          <li>Slide 5: "Your Journey Continues" — next steps and learning resources</li>
+        </ul>
+
+        <div class="tag-row">
+          <span class="tag green">🌍 Game Goes Live!</span>
+          <span class="tag yellow">🎓 Certificates</span>
+          <span class="tag purple">📱 Play on Phone</span>
+          <span class="tag orange">🎉 Celebration!</span>
+          <span class="tag blue">📸 Take Photos!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SCHEDULE ══════════════════ -->
+<div id="schedule" class="section">
+  <p class="page-title">📅 Full 8-Week Schedule</p>
+  <p class="page-sub">2 months · 16 classes · Recommended pacing for Bahria College</p>
+
+  <div class="schedule-wrap">
+    <table class="schedule-table">
+      <thead>
+        <tr><th>Week</th><th>Classes</th><th>Module</th><th>What Students Build</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="week-badge">Week 1</span></td><td>1–2</td><td>🏗️ Module 1</td><td>Navigate Studio · Build first Obstacle Course (Obby) · Save to Roblox</td></tr>
+        <tr><td><span class="week-badge">Week 2</span></td><td>3–5</td><td>📜 Module 2</td><td>First scripts · Variables · Blinking parts · Disco floor · Debug basics</td></tr>
+        <tr><td><span class="week-badge">Week 3</span></td><td>6–7</td><td>⚡ Module 3</td><td>Kill bricks · Healing pads · Finish line · Power-up system · Teleporters</td></tr>
+        <tr><td><span class="week-badge">Week 4</span></td><td>8–9</td><td>🏆 Module 4</td><td>Coin pickup system · Live score HUD · Leaderboard · Multiplayer testing</td></tr>
+        <tr><td><span class="week-badge">Week 5</span></td><td>10–11</td><td>🧠 Module 5</td><td>Coin-locked door · Health alarm · Game timer · Random coin spawner</td></tr>
+        <tr><td><span class="week-badge">Week 6</span></td><td>12</td><td>🖼️ Module 6</td><td>Custom HUD · Start menu · GUI styling contest</td></tr>
+        <tr><td><span class="week-badge">Week 7</span></td><td>13–14</td><td>🔨 Module 7</td><td>Final game design doc · Full world build · Script integration · Playtesting</td></tr>
+        <tr><td><span class="week-badge">Week 8</span></td><td>15–16</td><td>🚀 Module 8</td><td>Bug fixing · PUBLISH LIVE on Roblox · Showcase · Certificates 🎓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════ TIPS ══════════════════ -->
+<div id="tips" class="section">
+  <p class="page-title">✨ Teaching Tips for Game Creators</p>
+  <p class="page-sub">How to run an engaging, high-energy Roblox Studio class at Bahria College</p>
+
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon">🎮</div>
+      <h3>Lead With Play</h3>
+      <p>Start every new concept by playing a Roblox game that USES that concept. Teaching events? Play a Roblox obby with kill bricks first. Teaching leaderboards? Play a coin game. Students understand the goal before they build it.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">💻</div>
+      <h3>Live Code on Projector</h3>
+      <p>Never paste pre-written code. Type every line live, out loud, explaining as you go. Make intentional "mistakes" and fix them — this is the most realistic debugging practice. Students follow on their own screens simultaneously.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🐛</div>
+      <h3>Errors Are Progress</h3>
+      <p>When a student gets a red error, celebrate: "Excellent! You found something! Now let's decode this together." Teach them to read the line number and error type. After a few classes, students fix their own errors without asking.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">⏱️</div>
+      <h3>Class Structure (60 min)</h3>
+      <ul>
+        <li><strong>0–5 min:</strong> Play a Roblox game showing today's concept</li>
+        <li><strong>5–15 min:</strong> Explain concept with slides</li>
+        <li><strong>15–20 min:</strong> Live code on projector, students follow</li>
+        <li><strong>20–50 min:</strong> Students build independently</li>
+        <li><strong>50–58 min:</strong> Show what you built</li>
+        <li><strong>58–60 min:</strong> "One thing I learned today"</li>
+      </ul>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🏆</div>
+      <h3>Gamify the Classroom</h3>
+      <ul>
+        <li>Weekly "Best Build" screenshot on the board</li>
+        <li>"First to publish" gets extra build time</li>
+        <li>Achievement stickers: First Script, Bug Fixer, Published Dev</li>
+        <li>Class leaderboard for participation points</li>
+        <li>Team challenges: who builds the longest obby in 10 min?</li>
+      </ul>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🇵🇰</div>
+      <h3>Karachi-Themed Games</h3>
+      <p>Encourage Pakistani/local themes for final projects: "Saddar Obby", "PSL Stadium Simulator", "Biryani Chef Tycoon", "Clifton Beach Survival". Local themes make students MORE invested in their project and create a sense of identity in their work.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🆘</div>
+      <h3>When Students Are Stuck</h3>
+      <p>"3 before me" rule: try yourself → check Output error → ask a neighbour → then ask teacher. When helping, always ask "What do you THINK this line does?" before fixing it. This builds problem-solving instinct, not dependency.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">📱</div>
+      <h3>Mobile Playtesting</h3>
+      <p>From Week 4 onwards, students can play their published games on their phones during class. This is a huge motivator — seeing YOUR game on a mobile device is completely different from seeing it in Studio. Allow 5 min phone playtime as a reward for finishing early.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">📊</div>
+      <h3>Slide Design for Coding Classes</h3>
+      <ul>
+        <li>Use dark background (like VS Code) for code slides</li>
+        <li>Syntax highlighted code screenshots — not plain text</li>
+        <li>Annotate code with arrows pointing to key parts</li>
+        <li>Before/after: "without this line" vs "with this line"</li>
+        <li>Show Output result next to the code that produced it</li>
+      </ul>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔥</div>
+      <h3>The "Wow Moments" to Engineer</h3>
+      <ul>
+        <li>Class 1: First time navigating in 3D feels like flying a game</li>
+        <li>Class 3: First print() appearing in Output</li>
+        <li>Class 6: Kill brick working for the first time</li>
+        <li>Class 8: Score going up live on the HUD</li>
+        <li>Class 16: Game appearing live on roblox.com — biggest wow!</li>
+      </ul>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">👨‍👩‍👧</div>
+      <h3>Parent Communication</h3>
+      <p>After Week 4, send parents the Roblox game link for their child's in-progress game. "Your child built this — you can play it right now on your phone." Parents see real, tangible progress — not just "they're learning coding." This builds parent support and student motivation massively.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🌟</div>
+      <h3>Preparing Your Slides</h3>
+      <p>Use <strong>Google Slides or Canva</strong>. For Lua code slides, paste into a <a href="https://carbon.now.sh" style="color:#A78BFA">carbon.now.sh</a> to get beautiful syntax-highlighted screenshots. Show the Roblox Studio interface annotated in screenshots — not diagrams. Real UI screenshots build familiarity faster.</p>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const tabs = ['overview','mod1','mod2','mod3','mod4','mod5','mod6','mod7','mod8','schedule','tips'];
+    const idx = tabs.indexOf(id);
+    if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleClass(header) {
+    const card = header.parentElement;
+    const isOpen = card.classList.contains('open');
+    card.parentElement.querySelectorAll('.class-card').forEach(c => c.classList.remove('open'));
+    if (!isOpen) card.classList.add('open');
+  }
+</script>
+</body>
+</html>
